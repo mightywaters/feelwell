@@ -568,6 +568,15 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
 #wordsDlg .dlgactions { position: sticky; bottom: -1px; z-index: 2; background: var(--surface); padding: 10px 0 4px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .wresetp { margin: 18px 0 10px; }
 
+/* Edit mode and press-and-hold on the wheel */
+#wheel { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.undorow { display: flex; gap: 8px; justify-content: space-between; flex-direction: row-reverse; align-items: center; flex-wrap: wrap; }
+#editModeBtn { font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; min-height: 40px; }
+#editModeBtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.edithint { margin: 6px 0 8px; padding: 8px 12px; border-radius: 12px; background: var(--line); font-weight: 600; text-align: center; }
+body.editmode #stage { outline: 3px dashed var(--ink); outline-offset: 3px; border-radius: 18px; }
+body.editmode #wheel .seg { cursor: pointer; }
+
 </style>
 </head>
 <body>
@@ -607,6 +616,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     <span id="toolsMsg">Start in the center: tap the feeling closest to yours.</span>
   </div>
 
+  <p id="editHint" class="edithint" role="status" hidden>Edit mode: tap any word on the wheel to change it.</p>
   <div id="stage" tabindex="0" aria-label="Feelings wheel">
     <button id="backBtn" type="button">Show full wheel</button>
     <svg id="wheel" viewBox="-505 -505 1010 1010" role="group" aria-label="Feelings wheel with four rings: core feeling, feeling, finer nuance and an idea for what to do"></svg>
@@ -614,7 +624,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
 
   <button id="newBtn" type="button" class="bigbtn" hidden>Start a new check-in</button>
 
-  <div class="undorow"><button id="undo" type="button">↶ Undo</button></div>
+  <div class="undorow"><button id="undo" type="button">↶ Undo</button><button id="editModeBtn" type="button" aria-pressed="false">✎ Edit words</button></div>
 
   <section id="card" aria-live="polite"></section>
 
@@ -781,7 +791,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     <select id="setLang"><option value="en">English</option><option value="es">Español</option></select></div>
   <div class="remrow"><label for="setCountry">Country for the help line</label><select id="setCountry"></select></div>
   <h3 class="shh">Your wheel</h3>
-  <p class="note">Rename words, change their meanings, hide ones you don&rsquo;t use, or add your own. Your saved check-ins keep their place.</p>
+  <p class="note">Rename words, change their meanings, hide ones you don&rsquo;t use, or add your own. Your saved check-ins keep their place. You can also press and hold any word on the wheel to edit it.</p>
   <button type="button" class="pill" id="editWords">Edit the words on the wheel</button>
 
   <h3 class="shh">If you need help now</h3>
@@ -831,6 +841,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   <p id="wdMsg" class="note" role="status"></p>
   <div class="dlgactions">
     <button type="button" class="pill" id="wdBack" hidden>Put back the original</button>
+    <button type="button" class="pill" id="wdHide" hidden>Hide this word</button>
     <span class="spacer"></span>
     <button type="button" class="pill" data-close>Cancel</button>
     <button type="button" class="pill primary" id="wdOk">Use this word</button>
@@ -1359,6 +1370,11 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
 "adjective": "adjetivo",
 "adverb": "adverbio",
 "Restoring your wheel words…": "Restaurando las palabras de tu rueda…",
+"Edit mode: tap any word on the wheel to change it.": "Modo edición: toca cualquier palabra de la rueda para cambiarla.",
+"✎ Edit words": "✎ Editar palabras",
+"Done editing": "Terminar de editar",
+"Hide this word": "Ocultar esta palabra",
+"Rename words, change their meanings, hide ones you don’t use, or add your own. Your saved check-ins keep their place. You can also press and hold any word on the wheel to edit it.": "Cambia el nombre de las palabras, sus significados, oculta las que no uses o añade las tuyas. Tus registros guardados conservan su lugar. También puedes mantener pulsada cualquier palabra de la rueda para editarla.",
 "Download file": "Descargar archivo"
 };
   ES_WORDS = {
@@ -2427,13 +2443,41 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   }
   /* Pinch with two fingers to zoom; drag with one finger to pan while zoomed in */
   var pan = null, justDragged = false, ptrs = {}, pinch = null;
+  /* Edit mode, and press-and-hold on a word, open the word editor instead of choosing */
+  var editMode = false, lp = null, lpT = 0, lpSuppress = false;
+  try { editMode = sessionStorage.getItem("fw-em") === "1"; } catch (e) {}
+  function setEditMode(on) {
+    editMode = !!on;
+    try { sessionStorage.setItem("fw-em", on ? "1" : "0"); } catch (e) {}
+    document.body.classList.toggle("editmode", editMode);
+    $("editModeBtn").setAttribute("aria-pressed", String(editMode));
+    $("editModeBtn").textContent = t(editMode ? "Done editing" : "✎ Edit words");
+    $("editHint").hidden = !editMode;
+  }
+  function lpClear() { clearTimeout(lpT); lp = null; }
+  function openSegEdit(g) {
+    if ($("wordDlg").open) return;
+    editFromWheel(+g.dataset.c, +g.dataset.r, +g.dataset.i);
+  }
   function clampVB(x, y, s) { var lim = 505; return [Math.max(-lim - s / 2, Math.min(lim - s / 2, x)), Math.max(-lim - s / 2, Math.min(lim - s / 2, y)), s, s]; }
   function nPtrs() { return Object.keys(ptrs).length; }
   function mark() { justDragged = true; setTimeout(function () { justDragged = false; }, 120); }
   svg.addEventListener("pointerdown", function (e) {
     if ((e.pointerType === "mouse" && e.button !== 0)) return;
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    lpClear();
+    if (nPtrs() === 1 && !editMode) {
+      var lg = e.target.closest && e.target.closest(".seg");
+      if (lg) {
+        lp = { x: e.clientX, y: e.clientY };
+        lpT = setTimeout(function () {
+          lpT = 0; lpSuppress = true; setTimeout(function () { lpSuppress = false; }, 700);
+          haptic(); openSegEdit(lg);
+        }, 600);
+      }
+    }
     if (nPtrs() === 2) {
+      lpClear();
       var ids = Object.keys(ptrs), a = ptrs[ids[0]], b = ptrs[ids[1]], r = svg.getBoundingClientRect();
       cancelAnimationFrame(anim); pan = null; svg.classList.remove("panning");
       var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -2448,6 +2492,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   });
   svg.addEventListener("pointermove", function (e) {
     if (ptrs[e.pointerId]) { ptrs[e.pointerId].x = e.clientX; ptrs[e.pointerId].y = e.clientY; }
+    if (lp && Math.abs(e.clientX - lp.x) + Math.abs(e.clientY - lp.y) > 12) lpClear();
     if (pinch) {
       var a = ptrs[pinch.ids[0]], b = ptrs[pinch.ids[1]]; if (!a || !b) return;
       var r = svg.getBoundingClientRect(), d = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
@@ -2467,6 +2512,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   });
   function endPan(e) {
     delete ptrs[e.pointerId];
+    lpClear();
     if (pinch && nPtrs() < 2) {
       pinch = null; mark();
       if (vb[2] >= FULL[2] - 12) { focus = null; animateTo(FULL); }
@@ -2486,12 +2532,25 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     setVB(clampVB(sx - (e.clientX - r.left) / r.width * sz, sy - (e.clientY - r.top) / r.height * sz, sz));
     clearTimeout(svg._wt); svg._wt = setTimeout(function () { if (vb[2] >= FULL[2] - 12) { focus = null; setVB(FULL.slice()); } updateTools(); }, 150);
   }, { passive: false });
-  svg.addEventListener("click", function (e) { if (justDragged) return; var g = e.target.closest(".seg"); if (g) activate(g, false); });
+  svg.addEventListener("click", function (e) {
+    if (justDragged || lpSuppress) return;
+    var g = e.target.closest(".seg");
+    if (!g) return;
+    if (editMode) openSegEdit(g); else activate(g, false);
+  });
+  svg.addEventListener("contextmenu", function (e) {          // right-click on a computer, or the phone's own press-and-hold menu
+    var g = e.target.closest && e.target.closest(".seg");
+    if (!g) return;
+    e.preventDefault();
+    if (!lpSuppress) openSegEdit(g);
+  });
+  $("editModeBtn").addEventListener("click", function () { setEditMode(!editMode); });
   svg.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
     var g = e.target.closest ? e.target.closest(".seg") : null;
     if (!g) return;
-    e.preventDefault(); activate(g, true);
+    e.preventDefault();
+    if (editMode) openSegEdit(g); else activate(g, true);
   });
   card.addEventListener("click", function (e) {
     var b = e.target.closest("button");
@@ -3497,7 +3556,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     return seq.then(function () { return out; });
   }
 
-  var wd = null, wdCore = 0, wdTarget = null, wdTok = 0, wdTimer = 0, wdSug = [], wResetArmed = false;
+  var wdDirect = false, wd = null, wdCore = 0, wdTarget = null, wdTok = 0, wdTimer = 0, wdSug = [], wResetArmed = false;
   var RING_MAX = [12, 14, 14, 18], RING_HEAD = ["", "Feelings", "Shades", "Actions"];
   function wdClone() { return JSON.parse(JSON.stringify(CUSTOM)); }
   function baseLen(c, r) { return r === 0 ? 1 : ringList(ORIG[c], r).length; }
@@ -3537,7 +3596,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     $("wList").innerHTML = html;
   }
   function openWords() {
-    wd = wdClone(); wdCore = 0; wResetArmed = false;
+    wd = wdClone(); wdCore = 0; wResetArmed = false; wdDirect = false;
     $("wReset").textContent = t("Put back all original words"); $("wReset").classList.remove("danger");
     wRender(); openDlg($("wordsDlg"));
   }
@@ -3555,11 +3614,17 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
       wRender();
     }
   });
-  $("wSave").addEventListener("click", function () {
+  function saveWheel() {
     var any = wd.add.length || wd.hid.length || Object.keys(wd.ren).length || Object.keys(wd.defs).length;
     try { if (any) localStorage.setItem(WHEEL_KEY, JSON.stringify(wd)); else localStorage.removeItem(WHEEL_KEY); } catch (e) {}
     location.reload();
-  });
+  }
+  $("wSave").addEventListener("click", saveWheel);
+  /* editing a single word straight from the wheel: saved at once */
+  function editFromWheel(c, r, i) {
+    wd = wdClone(); wdCore = c; wdDirect = true;
+    openWordEdit(c, r, i);
+  }
   $("wReset").addEventListener("click", function () {
     var b = $("wReset");
     if (!wResetArmed) { wResetArmed = true; b.textContent = t("Tap again to put back every original word"); b.classList.add("danger"); return; }
@@ -3576,6 +3641,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     $("wdDef").value = cur ? cur.def : "";
     $("wdMsg").textContent = "";
     $("wdBack").hidden = !(cur && !cur.isNew && cur.edited);
+    $("wdHide").hidden = !(wdDirect && r > 0 && cur && items.filter(function (x) { return !x.hidden; }).length > 1);
     openDlg($("wordDlg"));
     runLookup();
     if (!cur) setTimeout(function () { $("wdWord").focus(); }, 60);
@@ -3617,14 +3683,24 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     } else { var arr = addsFor(g.c, g.r); arr[i - base].label = label; }
     var plain = (i < base && !wd.ren[key]) ? builtinDef(g.r === 0 ? ORIG[g.c].name : ringList(ORIG[g.c], g.r)[i], g.r) : "";
     if (def && def !== plain) wd.defs[key] = def.slice(0, 200); else delete wd.defs[key];
-    closeDlg($("wordDlg")); wRender();
+    closeDlg($("wordDlg"));
+    if (wdDirect) { saveWheel(); return; }
+    wRender();
+  });
+  $("wdHide").addEventListener("click", function () {
+    var g = wdTarget, key = g.c + "." + g.r + "." + g.i;
+    if (wd.hid.indexOf(key) < 0) wd.hid.push(key);
+    closeDlg($("wordDlg")); saveWheel();
   });
   $("wdBack").addEventListener("click", function () {
     var g = wdTarget, key = g.c + "." + g.r + "." + g.i;
     delete wd.ren[key]; delete wd.defs[key];
-    closeDlg($("wordDlg")); wRender();
+    closeDlg($("wordDlg"));
+    if (wdDirect) { saveWheel(); return; }
+    wRender();
   });
 
+  setEditMode(editMode);
   /*DL_START*/
   var dl = $("dlBtn");
   if (dl) dl.addEventListener("click", function () {
