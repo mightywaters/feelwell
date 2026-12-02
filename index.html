@@ -548,6 +548,26 @@ html.nowheel #stage, html.nowheel .prog { display: none !important; }
 header h1, header .tag { font-family: "Fraunces","Iowan Old Style",Georgia,serif; }
 header h1 { font-weight: 650; letter-spacing: -.01em; }
 
+/* Edit the words on the wheel */
+#wList .shh { margin-top: 18px; }
+.wrow { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.wrow.off { opacity: .55; }
+.wrow.off .wtxt b { text-decoration: line-through; }
+.wtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wdf { font-size: .82rem; color: var(--muted, var(--ink)); opacity: .8; line-height: 1.35; }
+.wbtns { display: flex; gap: 6px; flex: none; }
+.wbtns .pill { padding: 6px 12px; min-height: 36px; }
+.wadd { margin-top: 10px; }
+.wlab { display: block; font-weight: 700; margin: 12px 0 4px; }
+#wordDlg input, #wordDlg textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+#wdSug { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+#wdSug .note { margin: 2px 0; }
+.sug { text-align: left; font: inherit; font-size: .9rem; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; line-height: 1.35; }
+.sug:hover, .sug:focus-visible { border-color: var(--ink); }
+.sugsrc { display: block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; opacity: .65; margin-bottom: 2px; }
+#wordsDlg .dlgactions { position: sticky; bottom: -1px; z-index: 2; background: var(--surface); padding: 10px 0 4px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.wresetp { margin: 18px 0 10px; }
+
 </style>
 </head>
 <body>
@@ -760,6 +780,10 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   <div class="remrow"><label for="setLang">Language</label>
     <select id="setLang"><option value="en">English</option><option value="es">Español</option></select></div>
   <div class="remrow"><label for="setCountry">Country for the help line</label><select id="setCountry"></select></div>
+  <h3 class="shh">Your wheel</h3>
+  <p class="note">Rename words, change their meanings, hide ones you don&rsquo;t use, or add your own. Your saved check-ins keep their place.</p>
+  <button type="button" class="pill" id="editWords">Edit the words on the wheel</button>
+
   <h3 class="shh">If you need help now</h3>
   <p id="helpline"></p>
 
@@ -781,6 +805,35 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   <div class="dlgactions">
     <span class="spacer"></span>
     <button type="button" class="pill primary" data-close>Done</button>
+  </div>
+</div></dialog>
+
+<dialog id="wordsDlg" aria-labelledby="wordsTitle"><div class="dlgbody">
+  <h2 id="wordsTitle">Edit the words on the wheel</h2>
+  <p class="note">Pick a core feeling, then edit its words. Changes are applied when you tap Save.</p>
+  <div class="remrow"><label for="wCore">Core feeling</label><select id="wCore"></select></div>
+  <div id="wList"></div>
+  <p class="wresetp"><button type="button" class="pill" id="wReset">Put back all original words</button></p>
+  <div class="dlgactions">
+    <span class="spacer"></span>
+    <button type="button" class="pill" data-close>Cancel</button>
+    <button type="button" class="pill primary" id="wSave">Save</button>
+  </div>
+</div></dialog>
+
+<dialog id="wordDlg" aria-labelledby="wdTitle"><div class="dlgbody">
+  <h2 id="wdTitle">Edit word</h2>
+  <label for="wdWord" class="wlab">Word</label>
+  <input id="wdWord" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false">
+  <div id="wdSug" aria-live="polite"></div>
+  <label for="wdDef" class="wlab">Meaning</label>
+  <textarea id="wdDef" rows="3" maxlength="160"></textarea>
+  <p id="wdMsg" class="note" role="status"></p>
+  <div class="dlgactions">
+    <button type="button" class="pill" id="wdBack" hidden>Put back the original</button>
+    <span class="spacer"></span>
+    <button type="button" class="pill" data-close>Cancel</button>
+    <button type="button" class="pill primary" id="wdOk">Use this word</button>
   </div>
 </div></dialog>
 
@@ -1275,6 +1328,37 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
 "If you need help now": "Si necesitas ayuda ahora",
 "Get Feelwell, free": "Consigue Feelwell, gratis",
 "Name what you feel, then pick a healthy next step. Add it to your home screen in a few taps.": "Nombra lo que sientes y elige un siguiente paso saludable. Añádela a tu pantalla de inicio en pocos toques.",
+"Your wheel": "Tu rueda",
+"Rename words, change their meanings, hide ones you don’t use, or add your own. Your saved check-ins keep their place.": "Cambia el nombre de las palabras, sus significados, oculta las que no uses o añade las tuyas. Tus registros guardados conservan su lugar.",
+"Edit the words on the wheel": "Editar las palabras de la rueda",
+"Pick a core feeling, then edit its words. Changes are applied when you tap Save.": "Elige una emoción principal y edita sus palabras. Los cambios se aplican al tocar Guardar.",
+"Cancel": "Cancelar",
+"Save": "Guardar",
+"Put back all original words": "Restaurar todas las palabras originales",
+"Tap again to put back every original word": "Toca otra vez para restaurar todas las palabras originales",
+"Edit word": "Editar palabra",
+"Add a word": "Añadir una palabra",
+"Word": "Palabra",
+"Meaning": "Significado",
+"Put back the original": "Restaurar el original",
+"Use this word": "Usar esta palabra",
+"Feelings": "Sentimientos",
+"Shades": "Matices",
+"Actions": "Acciones",
+"Edit": "Editar",
+"Hide": "Ocultar",
+"Show": "Mostrar",
+"Type a word first.": "Escribe una palabra primero.",
+"That word is already in this list.": "Esa palabra ya está en esta lista.",
+"No meaning found for that word. Write your own below.": "No se encontró un significado. Escribe el tuyo abajo.",
+"Suggested meanings. Tap one to use it, or write your own below.": "Significados sugeridos. Toca uno para usarlo o escribe el tuyo abajo.",
+"Showing the meaning of “{w}”.": "Mostrando el significado de «{w}».",
+"Dictionary meanings from WordNet, Princeton University.": "Significados del diccionario WordNet, Universidad de Princeton.",
+"noun": "sustantivo",
+"verb": "verbo",
+"adjective": "adjetivo",
+"adverb": "adverbio",
+"Restoring your wheel words…": "Restaurando las palabras de tu rueda…",
 "Download file": "Descargar archivo"
 };
   ES_WORDS = {
@@ -1837,6 +1921,37 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     "Indifferent": "Neither for nor against, with no strong feeling."
   };
 
+  /* Your own words. Edits are a small list kept on top of the built-in wheel: renames, hidden words,
+     added words and meanings. Words keep their position number, so saved check-ins never change meaning. */
+  var WHEEL_KEY = "fw-wheel";
+  var CUSTOM = { ren: {}, hid: [], add: [], defs: {} };
+  (function () {
+    try {
+      var o = JSON.parse(lsGet(WHEEL_KEY) || "null");
+      if (!o || typeof o !== "object") return;
+      var s = function (x, n) { return String(x == null ? "" : x).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n); };
+      var k;
+      if (o.ren) for (k in o.ren) if (/^\d+\.[0-3]\.\d+$/.test(k) && s(o.ren[k], 24)) CUSTOM.ren[k] = s(o.ren[k], 24);
+      if (Array.isArray(o.hid)) CUSTOM.hid = o.hid.filter(function (x) { return /^\d+\.[1-3]\.\d+$/.test(x); });
+      if (Array.isArray(o.add)) o.add.forEach(function (a) {
+        if (a && DATA[a.c] && a.r >= 1 && a.r <= 3 && s(a.label, 24)) CUSTOM.add.push({ c: a.c | 0, r: a.r | 0, label: s(a.label, 24) });
+      });
+      if (o.defs) for (k in o.defs) if (/^\d+\.[0-3]\.\d+$/.test(k)) CUSTOM.defs[k] = s(o.defs[k], 200);
+    } catch (e) {}
+  })();
+  var ORIG = DATA.map(function (w) { return { name: w.name, r2: w.r2.slice(), r3: w.r3.slice(), r4: w.r4.slice() }; });
+  var CUST = {}, HID = {};
+  function ringList(w, r) { return r === 1 ? w.r2 : (r === 2 ? w.r3 : w.r4); }
+  CUSTOM.add.forEach(function (a) { var l = ringList(DATA[a.c], a.r); CUST[a.c + "." + a.r + "." + l.length] = 1; l.push(a.label); });
+  Object.keys(CUSTOM.ren).forEach(function (k) {
+    var p = k.split("."), w = DATA[+p[0]];
+    if (!w) return;
+    if (+p[1] === 0) { if (+p[2] !== 0) return; w.name = CUSTOM.ren[k]; }
+    else { var l = ringList(w, +p[1]); if (l[+p[2]] === undefined) return; l[+p[2]] = CUSTOM.ren[k]; }
+    CUST[k] = 1;
+  });
+  CUSTOM.hid.forEach(function (k) { HID[k] = 1; });
+
   /* Keep the English word for every position so meanings and Spanish can be looked up by it */
   DATA.forEach(function (w) {
     w.en = { name: w.name, r2: w.r2.slice(), r3: w.r3.slice(), r4: w.r4.slice() };
@@ -1847,6 +1962,9 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   });
   function enOf(c, r, i) { var e = DATA[c].en; return r === 0 ? e.name : (r === 1 ? e.r2 : (r === 2 ? e.r3 : e.r4))[i]; }
   function defOf(c, r, i) {
+    var key = c + "." + r + "." + i;
+    if (CUSTOM.defs[key]) return CUSTOM.defs[key];
+    if (CUST[key]) return "";
     var en = enOf(c, r, i);
     if (r > 2) return (LANG === "es" && BDEFS_ES[en]) ? BDEFS_ES[en] : (BDEFS[en] || "");
     return (LANG === "es" && DEFS_ES[en]) ? DEFS_ES[en] : (DEFS[en] || "");
@@ -1873,7 +1991,12 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
 
   var RADII = [0, 100, 215, 355, 500];       // ring boundaries (viewBox units)
   var TINTS = [0, 0.30, 0.15, 0];            // per ring: base / lighter
-  var TOTAL = DATA.reduce(function (s, w) { return s + w.r3.length; }, 0);
+  function visCount(c, r) {
+    var l = ringList(DATA[c], r), n = 0;
+    for (var i = 0; i < l.length; i++) if (!HID[c + "." + r + "." + i]) n++;
+    return n || l.length;
+  }
+  var TOTAL = DATA.reduce(function (s, w, c) { return s + visCount(c, 2); }, 0);
   var REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches || settings.motion === false;
 
   function hexToRgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -1899,9 +2022,9 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     return hex;
   }
   var acc = 0;
-  DATA.forEach(function (w) {
+  DATA.forEach(function (w, c0) {
     w.color = fitBase(w.color);
-    w.span = 360 * w.r3.length / TOTAL;
+    w.span = 360 * visCount(c0, 2) / TOTAL;
     w.a0 = acc;
     acc += w.span;
     w.cols = TINTS.map(function (t) { return mix(w.color, t); });
@@ -1960,6 +2083,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     function seg(ring, i, a0, a1, label) {
       var mid = (a0 + a1) / 2, rm = (RADII[ring] + RADII[ring + 1]) / 2, fs = FONT[ring];
       if (ring === 0) { rm = 55; fs = Math.min(20, 80 / (0.62 * label.length)); }
+      else if (CUST[ci + "." + ring + "." + i]) fs = Math.min(fs, (RADII[ring + 1] - RADII[ring] - 14) / (0.56 * label.length));
       var p = pol(rm, mid), rot = mid - 90 + (mid > 180 ? 180 : 0);
       var aria = label + ", " + t(RING_NAMES[ring]) + (ring ? ", " + w.name : "");
       html += '<g class="seg' + (ring === 0 ? " core" : "") + '" role="button" aria-label="' + esc(aria) + '" aria-disabled="true" data-c="' + ci + '" data-r="' + ring + '" data-i="' + i + '">' +
@@ -1969,8 +2093,11 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     }
     seg(0, 0, w.a0, w.a0 + w.span, w.name);
     [[w.r2, 1], [w.r3, 2], [w.r4, 3]].forEach(function (pair) {
-      var items = pair[0], ring = pair[1], step = w.span / items.length;
-      items.forEach(function (label, i) { seg(ring, i, w.a0 + i * step, w.a0 + (i + 1) * step, label); });
+      var items = pair[0], ring = pair[1], step = w.span / visCount(ci, ring), p = 0;
+      items.forEach(function (label, i) {
+        if (HID[ci + "." + ring + "." + i]) return;
+        seg(ring, i, w.a0 + p * step, w.a0 + (p + 1) * step, label); p++;
+      });
     });
   });
   svg.innerHTML = html;
@@ -2595,9 +2722,9 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     }
     Array.prototype.forEach.call(nav.querySelectorAll("button"), function (b, i) { if (i === active) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   }
-  function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); if (d.id !== "tourDlg") dlgNav(d); }
+  function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); if (d.id !== "tourDlg" && d.id !== "wordDlg") dlgNav(d); }
   function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute("open"); }
-  ["editDlg", "exportDlg", "importDlg"].forEach(function (id) {
+  ["editDlg", "exportDlg", "importDlg", "wordsDlg", "wordDlg"].forEach(function (id) {
     var d = $(id);
     d.addEventListener("click", function (e) { if (e.target === d || (e.target.closest && e.target.closest("[data-close]"))) closeDlg(d); });
   });
@@ -2659,6 +2786,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   function buildJSON() {
     return JSON.stringify({
       app: "feelings-wheel", version: 2, exported: new Date().toISOString(),
+      wheel: (CUSTOM.add.length || CUSTOM.hid.length || Object.keys(CUSTOM.ren).length || Object.keys(CUSTOM.defs).length) ? CUSTOM : undefined,
       journeys: sortedJourneys().map(function (j) {
         return { t: j.t, keys: j.k, words: j.k.map(function (k) { return wordFor(k).word; }), intensity: j.i, tags: j.g, note: j.n, followup: j.a };
       })
@@ -2892,7 +3020,9 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   }
   function chipsWithDefs(list, c, r) {
     return '<div class="chips defs">' + list.map(function (l, i) {
-      var cc = r === 0 ? i : c, ii = r === 0 ? 0 : i, d = defOf(cc, r, ii);
+      var cc = r === 0 ? i : c, ii = r === 0 ? 0 : i;
+      if (r > 0 && HID[cc + "." + r + "." + ii]) return "";
+      var d = defOf(cc, r, ii);
       return '<div class="chipitem">' + chip(l, cc, r, ii) + (d ? '<span class="chipdef">' + esc(d) + "</span>" : "") + "</div>";
     }).join("") + "</div>";
   }
@@ -3261,6 +3391,240 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
   $("tourSkip").addEventListener("click", endTour);
   $("tourDlg").addEventListener("cancel", function () { lsSet("fw-tour-v1", "1"); });
 
+  /* ------------------------------------------------------------------ */
+  /* Edit the words on the wheel                                         */
+  /* ------------------------------------------------------------------ */
+  var FEELDEFS = {
+    "joyful": "Feeling great happiness.", "cheerful": "Noticeably happy and positive.", "content": "Quietly satisfied with what you have.",
+    "calm": "Settled, with no strong worry or excitement.", "peaceful": "Free from disturbance and at ease.", "relaxed": "Loose and free of tension.",
+    "relieved": "Freed from worry or tension.", "grateful": "Thankful for something or someone.", "thankful": "Glad and appreciative.",
+    "hopeful": "Expecting that things can turn out well.", "optimistic": "Expecting good things ahead.", "proud": "Pleased with what you or someone close to you did.",
+    "confident": "Sure of yourself and your ability.", "excited": "Eager and energized about something coming.", "eager": "Keen to do or get something.",
+    "energized": "Full of energy and ready to go.", "inspired": "Moved and motivated by an idea or person.", "amused": "Finding something funny or entertaining.",
+    "playful": "Light-hearted and ready to have fun.", "loved": "Feeling cared for by others.", "safe": "Protected and free from danger.",
+    "secure": "Steady and not under threat.", "accepted": "Feeling that you belong as you are.", "connected": "Close to other people or to something bigger.",
+    "trusting": "Feeling able to rely on someone.", "curious": "Wanting to learn or find out more.", "interested": "Wanting to give something your attention.",
+    "surprised": "Caught off guard by something unexpected.", "amazed": "Struck with wonder.", "nostalgic": "Longing for happy times in the past.",
+    "wistful": "Quietly sad, wishing for something past or out of reach.", "homesick": "Missing home and longing to be there.", "restless": "Unable to settle or relax.",
+    "overwhelmed": "Feeling that there is too much to handle at once.", "anxious": "Worried and uneasy about what might happen.", "worried": "Troubled by thoughts of what could go wrong.",
+    "nervous": "Jittery and uneasy before something that matters.", "tense": "Tight and unable to relax.", "stressed": "Under pressure and strained.",
+    "uneasy": "Not comfortable, with a sense that something is off.", "afraid": "Frightened by something real or imagined.", "scared": "Frightened.",
+    "panicked": "Gripped by sudden, intense fear.", "dread": "Strong fear about something that is coming.", "jittery": "Shaky and on edge.",
+    "sad": "Unhappy, often because of a loss or disappointment.", "down": "Low in mood and spirit.", "blue": "Sad and low.",
+    "gloomy": "Dark and heavy in mood.", "heartbroken": "Crushed by a deep loss or disappointment.", "grieving": "Mourning a loss.",
+    "lonely": "Sad about being alone or cut off from others.", "hopeless": "Feeling that nothing will get better.", "discouraged": "Having lost confidence or motivation to continue.",
+    "defeated": "Feeling beaten and ready to give up.", "drained": "Emptied of energy.", "exhausted": "Completely worn out.",
+    "burned out": "Worn out from too much demand for too long.", "numb": "Unable to feel much of anything.", "empty": "Feeling nothing inside, as if something is missing.",
+    "guilty": "Feeling you did something wrong.", "ashamed": "Feeling that you are bad or small because of what you did or are.", "embarrassed": "Uncomfortable because others saw something awkward.",
+    "regretful": "Wishing you had done something differently.", "remorseful": "Deeply sorry for harm you caused.", "jealous": "Upset that someone has something you want or fear losing.",
+    "envious": "Wanting what someone else has.", "resentful": "Holding anger about something unfair.", "bitter": "Hurt and angry that lingers.",
+    "irritated": "Mildly angry and bothered.", "annoyed": "Bothered by something small and repeated.", "frustrated": "Upset because something is blocking what you want.",
+    "angry": "Strongly displeased and ready to push back.", "furious": "Extremely angry.", "enraged": "Overcome with anger.",
+    "offended": "Hurt or insulted by what someone said or did.", "hurt": "Feeling emotional pain because of something said or done.", "betrayed": "Let down by someone you trusted.",
+    "disappointed": "Let down because something did not turn out as hoped.", "disgusted": "Strongly repelled by something.", "bored": "Uninterested and restless.",
+    "apathetic": "Not caring, or caring very little.", "indifferent": "Neither for nor against, with no strong feeling.", "confused": "Unable to think or see clearly.",
+    "uncertain": "Not sure what is true or what to do.", "torn": "Pulled in two directions.", "conflicted": "Having opposing feelings at once.",
+    "stuck": "Unable to move forward.", "lost": "Without direction or purpose.", "hesitant": "Holding back, unsure about going ahead.",
+    "shy": "Uneasy around other people.", "self-conscious": "Overly aware of how others see you.", "insecure": "Not confident about yourself or your place.",
+    "vulnerable": "Open to being hurt.", "fragile": "Easily hurt or upset right now.", "tender": "Gentle and easily moved.",
+    "sensitive": "Quick to feel things deeply.", "moved": "Touched emotionally.", "touched": "Deeply affected by kindness or care.",
+    "sentimental": "Led by tender memories and feelings.", "bittersweet": "Happy and sad at the same time.", "ambivalent": "Feeling two ways about something.",
+    "melancholy": "A quiet, lingering sadness.", "pensive": "Deep in thought, often with a little sadness.", "thoughtful": "Reflecting carefully, or caring about others.",
+    "serene": "Calm and untroubled.", "tranquil": "Quiet and still.", "satisfied": "Having what you needed or wanted.",
+    "fulfilled": "Feeling your life or work has meaning.", "motivated": "Ready to take action.", "determined": "Set on doing something despite difficulty.",
+    "empowered": "Feeling able to take charge.", "brave": "Ready to face something frightening.", "courageous": "Willing to act despite fear.",
+    "humble": "Modest, without needing to stand out.", "compassionate": "Caring about someone else's suffering.", "sympathetic": "Feeling sorry for someone's trouble.",
+    "empathetic": "Able to feel what someone else feels.", "tired": "Needing rest.", "sleepy": "Drowsy and ready to sleep.",
+    "weary": "Worn down by effort or worry.", "lethargic": "Slow, heavy and low in energy.", "agitated": "Stirred up and unable to be still.",
+    "irritable": "Easily annoyed.", "grumpy": "In a bad mood.", "impatient": "Unwilling to wait.",
+    "distracted": "Unable to keep your attention on one thing.", "pressured": "Feeling pushed to do or decide something.", "rushed": "Feeling you have too little time.",
+    "isolated": "Cut off from others.", "abandoned": "Left behind by someone who should have stayed.", "rejected": "Pushed away or not accepted.",
+    "excluded": "Left out of a group.", "worthless": "Feeling you have no value.", "powerless": "Feeling unable to change what is happening.",
+    "helpless": "Unable to help yourself or others.", "inadequate": "Feeling you are not good enough.", "overjoyed": "Filled with great happiness.",
+    "delighted": "Very pleased.", "elated": "Extremely happy and lifted up.", "thrilled": "Excited and very pleased.", "hurtful": "Causing emotional pain."
+  };
+  var IRREG = { felt: "feel", hurt: "hurt", lost: "lose", left: "leave", broken: "break", torn: "tear", hung: "hang", fell: "fall", stuck: "stick", sad: "sad", better: "good", worse: "bad", happier: "happy", sadder: "sad", angrier: "angry", lonelier: "lonely", worried: "worry", worries: "worry", cried: "cry" };
+  function wordForms(w) {
+    var out = [w], add = function (x) { if (x && x.length > 1 && out.indexOf(x) < 0) out.push(x); }, n = w.length, un = function (x) { return (x.length > 2 && x.charAt(x.length - 1) === x.charAt(x.length - 2)) ? x.slice(0, -1) : x; };
+    if (IRREG[w]) add(IRREG[w]);
+    if (/ies$/.test(w)) add(w.slice(0, -3) + "y");
+    if (/ied$/.test(w)) add(w.slice(0, -3) + "y");
+    if (/ier$/.test(w)) add(w.slice(0, -3) + "y");
+    if (/iest$/.test(w)) add(w.slice(0, -4) + "y");
+    if (/ing$/.test(w)) { var s1 = w.slice(0, -3); add(s1); add(s1 + "e"); add(un(s1)); }
+    if (/ed$/.test(w)) { var s2 = w.slice(0, -2); add(s2); add(w.slice(0, -1)); add(un(s2)); }
+    if (/es$/.test(w)) add(w.slice(0, -2));
+    if (/s$/.test(w) && !/ss$/.test(w)) add(w.slice(0, -1));
+    if (/er$/.test(w)) { add(w.slice(0, -2)); add(w.slice(0, -1)); add(un(w.slice(0, -2))); }
+    if (/est$/.test(w)) { add(w.slice(0, -3)); add(w.slice(0, -2)); add(un(w.slice(0, -3))); }
+    if (/ly$/.test(w)) add(w.slice(0, -2));
+    if (/ness$/.test(w)) add(w.slice(0, -4));
+    return out.slice(0, 8);
+  }
+  var FEEL_LC = null, wnCache = {};
+  function feelMap() {
+    if (FEEL_LC) return FEEL_LC;
+    FEEL_LC = {};
+    [FEELDEFS, DEFS, BDEFS].forEach(function (m) { for (var k in m) if (FEEL_LC[k.toLowerCase()] === undefined) FEEL_LC[k.toLowerCase()] = m[k]; });
+    return FEEL_LC;
+  }
+  function wnChunk(ch) {
+    if (!/^[a-z]$/.test(ch)) return Promise.resolve({});
+    if (!wnCache[ch]) wnCache[ch] = fetch("dict/" + ch + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return {}; });
+    return wnCache[ch];
+  }
+  var FEELISH = /feel|emotion|mood|sad|joy|fear|anger|angry|anxi|worr|happ|pleas|grief|love|hope|calm|upset|uneasy|distress|content|pain|mental|longing|shame/i;
+  /* Looks for a meaning: the app's own feeling meanings first, then the bundled WordNet dictionary (English). */
+  function lookupWord(word) {
+    var w = String(word).toLowerCase().replace(/\s+/g, " ").trim(), out = { items: [], wnForm: "", wn: false };
+    if (!w || LANG !== "en") return Promise.resolve(out);
+    var forms = wordForms(w), fm = feelMap();
+    for (var i = 0; i < forms.length; i++) if (fm[forms[i]]) { out.items.push({ src: "feel", text: fm[forms[i]] }); break; }
+    var found = false, seq = Promise.resolve();
+    forms.forEach(function (fo) {
+      seq = seq.then(function () {
+        if (found) return null;
+        return wnChunk(fo.charAt(0)).then(function (d) {
+          var e = d && d[fo];
+          if (!e || !e.length) return;
+          found = true; out.wn = true; out.wnForm = fo;
+          var senses = e.map(function (x, k) { return { src: "wn", text: x[1], pos: x[0], k: k, s: FEELISH.test(x[1]) ? 0 : 1 }; });
+          senses.sort(function (a, b) { return a.s - b.s || a.k - b.k; });
+          senses.forEach(function (x) { if (!out.items.some(function (y) { return y.text === x.text; })) out.items.push(x); });
+        });
+      });
+    });
+    return seq.then(function () { return out; });
+  }
+
+  var wd = null, wdCore = 0, wdTarget = null, wdTok = 0, wdTimer = 0, wdSug = [], wResetArmed = false;
+  var RING_MAX = [12, 14, 14, 18], RING_HEAD = ["", "Feelings", "Shades", "Actions"];
+  function wdClone() { return JSON.parse(JSON.stringify(CUSTOM)); }
+  function baseLen(c, r) { return r === 0 ? 1 : ringList(ORIG[c], r).length; }
+  function addsFor(c, r) { return wd.add.filter(function (a) { return a.c === c && a.r === r; }); }
+  function builtinDef(en, r) {
+    if (r > 2) return (LANG === "es" && BDEFS_ES[en]) ? BDEFS_ES[en] : (BDEFS[en] || "");
+    return (LANG === "es" && DEFS_ES[en]) ? DEFS_ES[en] : (DEFS[en] || "");
+  }
+  function wItems(c, r) {
+    var out = [], base = baseLen(c, r), adds = addsFor(c, r), n = base + adds.length;
+    for (var i = 0; i < n; i++) {
+      var key = c + "." + r + "." + i, isNew = i >= base, ren = wd.ren[key], label, def;
+      if (r === 0) label = ren || tw(ORIG[c].name);
+      else label = ren || (isNew ? adds[i - base].label : tw(ringList(ORIG[c], r)[i]));
+      def = wd.defs[key] || ((ren || isNew) ? "" : builtinDef(r === 0 ? ORIG[c].name : ringList(ORIG[c], r)[i], r));
+      out.push({ key: key, i: i, label: label, def: def, isNew: isNew, renamed: !!ren, edited: !!(ren || wd.defs[key]), hidden: wd.hid.indexOf(key) > -1 });
+    }
+    return out;
+  }
+  function wRender() {
+    var c = wdCore, sel = $("wCore");
+    sel.innerHTML = DATA.map(function (w, k) { return '<option value="' + k + '">' + esc(wItems(k, 0)[0].label) + "</option>"; }).join("");
+    sel.value = String(c);
+    var html = "";
+    [0, 1, 2, 3].forEach(function (r) {
+      var items = wItems(c, r);
+      if (r) html += '<h3 class="shh">' + esc(t(RING_HEAD[r])) + "</h3>";
+      var vis = items.filter(function (x) { return !x.hidden; }).length;
+      html += items.map(function (x) {
+        var d = 'data-c="' + c + '" data-r="' + r + '" data-i="' + x.i + '"';
+        return '<div class="wrow' + (x.hidden ? " off" : "") + '"><div class="wtxt"><b>' + esc(x.label) + "</b>" + (x.def ? '<span class="wdf">' + esc(x.def) + "</span>" : "") + "</div>" +
+          '<div class="wbtns"><button type="button" class="pill" data-wa="edit" ' + d + ">" + esc(t("Edit")) + "</button>" +
+          (r ? '<button type="button" class="pill" data-wa="hide" ' + d + (!x.hidden && vis <= 1 ? " disabled" : "") + ">" + esc(t(x.hidden ? "Show" : "Hide")) + "</button>" : "") + "</div></div>";
+      }).join("");
+      if (r && vis < 20) html += '<button type="button" class="pill wadd" data-wa="add" data-c="' + c + '" data-r="' + r + '">+ ' + esc(t("Add a word")) + "</button>";
+    });
+    $("wList").innerHTML = html;
+  }
+  function openWords() {
+    wd = wdClone(); wdCore = 0; wResetArmed = false;
+    $("wReset").textContent = t("Put back all original words"); $("wReset").classList.remove("danger");
+    wRender(); openDlg($("wordsDlg"));
+  }
+  $("editWords").addEventListener("click", function () { closeDlg($("setDlg")); openWords(); });
+  $("wCore").addEventListener("change", function () { wdCore = +$("wCore").value; wRender(); });
+  $("wList").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-wa]");
+    if (!b) return;
+    var c = +b.dataset.c, r = +b.dataset.r, i = b.dataset.i === undefined ? null : +b.dataset.i, key = c + "." + r + "." + i;
+    if (b.dataset.wa === "edit") openWordEdit(c, r, i);
+    else if (b.dataset.wa === "add") openWordEdit(c, r, null);
+    else if (b.dataset.wa === "hide") {
+      var at = wd.hid.indexOf(key);
+      if (at > -1) wd.hid.splice(at, 1); else wd.hid.push(key);
+      wRender();
+    }
+  });
+  $("wSave").addEventListener("click", function () {
+    var any = wd.add.length || wd.hid.length || Object.keys(wd.ren).length || Object.keys(wd.defs).length;
+    try { if (any) localStorage.setItem(WHEEL_KEY, JSON.stringify(wd)); else localStorage.removeItem(WHEEL_KEY); } catch (e) {}
+    location.reload();
+  });
+  $("wReset").addEventListener("click", function () {
+    var b = $("wReset");
+    if (!wResetArmed) { wResetArmed = true; b.textContent = t("Tap again to put back every original word"); b.classList.add("danger"); return; }
+    try { localStorage.removeItem(WHEEL_KEY); } catch (e) {}
+    location.reload();
+  });
+
+  /* ---- the one-word editor, with meaning suggestions ---- */
+  function openWordEdit(c, r, i) {
+    var items = wItems(c, r), cur = i === null ? null : items[i];
+    wdTarget = { c: c, r: r, i: i };
+    $("wdTitle").textContent = i === null ? t("Add a word") : t("Edit word");
+    $("wdWord").value = cur ? cur.label : ""; $("wdWord").maxLength = RING_MAX[r];
+    $("wdDef").value = cur ? cur.def : "";
+    $("wdMsg").textContent = "";
+    $("wdBack").hidden = !(cur && !cur.isNew && cur.edited);
+    openDlg($("wordDlg"));
+    runLookup();
+    if (!cur) setTimeout(function () { $("wdWord").focus(); }, 60);
+  }
+  function runLookup() {
+    var w = $("wdWord").value.trim(), tok = ++wdTok, box = $("wdSug");
+    if (!w || LANG !== "en") { box.innerHTML = ""; wdSug = []; return; }
+    lookupWord(w).then(function (res) {
+      if (tok !== wdTok) return;
+      wdSug = res.items.slice(0, 4);
+      if (!wdSug.length) { box.innerHTML = '<p class="note">' + esc(t("No meaning found for that word. Write your own below.")) + "</p>"; return; }
+      var h = '<p class="note">' + esc(t("Suggested meanings. Tap one to use it, or write your own below.")) + "</p>";
+      if (res.wn && res.wnForm !== w.toLowerCase() && !res.items.some(function (x) { return x.src === "feel"; })) h += '<p class="note">' + esc(tf("Showing the meaning of “{w}”.", { w: res.wnForm })) + "</p>";
+      h += wdSug.map(function (x, k) {
+        var pos = { n: "noun", v: "verb", a: "adjective", r: "adverb" }[x.pos] || "";
+        return '<button type="button" class="sug" data-sug="' + k + '"><span class="sugsrc">' + esc(x.src === "feel" ? "Feelwell" : "WordNet" + (pos ? " · " + t(pos) : "")) + "</span>" + esc(x.text.charAt(0).toUpperCase() + x.text.slice(1) + (/[.!?…]$/.test(x.text) ? "" : ".")) + "</button>";
+      }).join("");
+      if (res.wn) h += '<p class="note">' + esc(t("Dictionary meanings from WordNet, Princeton University.")) + "</p>";
+      box.innerHTML = h;
+    });
+  }
+  $("wdWord").addEventListener("input", function () { clearTimeout(wdTimer); wdTimer = setTimeout(runLookup, 350); });
+  $("wdSug").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-sug]");
+    if (b && wdSug[+b.dataset.sug]) { var tx = wdSug[+b.dataset.sug].text; $("wdDef").value = (tx.charAt(0).toUpperCase() + tx.slice(1) + (/[.!?…]$/.test(tx) ? "" : ".")).slice(0, 160); }
+  });
+  $("wdOk").addEventListener("click", function () {
+    var g = wdTarget, label = $("wdWord").value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim(), def = $("wdDef").value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
+    if (!label) { $("wdMsg").textContent = t("Type a word first."); return; }
+    label = label.charAt(0).toUpperCase() + label.slice(1);
+    var items = wItems(g.c, g.r);
+    if (items.some(function (x) { return x.i !== g.i && x.label.toLowerCase() === label.toLowerCase(); })) { $("wdMsg").textContent = t("That word is already in this list."); return; }
+    var i = g.i;
+    if (i === null) { wd.add.push({ c: g.c, r: g.r, label: label }); i = baseLen(g.c, g.r) + addsFor(g.c, g.r).length - 1; }
+    var key = g.c + "." + g.r + "." + i, base = baseLen(g.c, g.r);
+    if (i < base) {
+      var orig = g.r === 0 ? tw(ORIG[g.c].name) : tw(ringList(ORIG[g.c], g.r)[i]);
+      if (label === orig) delete wd.ren[key]; else wd.ren[key] = label;
+    } else { var arr = addsFor(g.c, g.r); arr[i - base].label = label; }
+    var plain = (i < base && !wd.ren[key]) ? builtinDef(g.r === 0 ? ORIG[g.c].name : ringList(ORIG[g.c], g.r)[i], g.r) : "";
+    if (def && def !== plain) wd.defs[key] = def.slice(0, 200); else delete wd.defs[key];
+    closeDlg($("wordDlg")); wRender();
+  });
+  $("wdBack").addEventListener("click", function () {
+    var g = wdTarget, key = g.c + "." + g.r + "." + g.i;
+    delete wd.ren[key]; delete wd.defs[key];
+    closeDlg($("wordDlg")); wRender();
+  });
+
   /*DL_START*/
   var dl = $("dlBtn");
   if (dl) dl.addEventListener("click", function () {
@@ -3314,7 +3678,9 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
       have[id] = 1; tally.journeys.push(j); added++;
     });
     if (added) { tally.journeys = sortedJourneys(); tally.closed = true; saveTally(); }
-    return { added: added, skipped: skipped };
+    var wheel = false;
+    if (data.wheel && typeof data.wheel === "object" && !lsGet(WHEEL_KEY)) { lsSet(WHEEL_KEY, JSON.stringify(data.wheel)); wheel = true; }
+    return { added: added, skipped: skipped, wheel: wheel };
   }
   $("importBtn").addEventListener("click", function () { $("imStatus").textContent = ""; openDlg($("importDlg")); });
   $("importFile").addEventListener("change", function (e) {
@@ -3330,6 +3696,7 @@ header h1 { font-weight: 650; letter-spacing: -.01em; }
     var res = importFrom(txt);
     if (res.err) { $("imStatus").textContent = res.err; return; }
     $("imStatus").textContent = tf(res.added === 1 ? "Imported {n} check-in" : "Imported {n} check-ins", { n: res.added }) + (res.skipped ? ", " + tf("skipped {n} already here", { n: res.skipped }) : "") + ".";
+    if (res.wheel) { $("imStatus").textContent += " " + t("Restoring your wheel words…"); setTimeout(function () { location.reload(); }, 1100); return; }
     if (res.added) { okMsg = ""; unfocus(); renderAll(); }
   });
 
