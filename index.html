@@ -2117,6 +2117,22 @@ body.editmode #wheel .seg { cursor: pointer; }
     });
   });
   svg.innerHTML = html;
+  /* The wheel sits in a group so it can turn: after the first tap the chosen wedge swings to the right, where its words read left to right */
+  var rotG = document.createElementNS("http://www.w3.org/2000/svg", "g"), rotA = 0;
+  while (svg.firstChild) rotG.appendChild(svg.firstChild);
+  svg.appendChild(rotG);
+  var labelEls = Array.prototype.slice.call(rotG.querySelectorAll("text")).map(function (el) {
+    var m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(el.getAttribute("transform")), a = Math.atan2(+m[1], -(+m[2])) * 180 / Math.PI;
+    return { el: el, x: m[1], y: m[2], a: a < 0 ? a + 360 : a };
+  });
+  function setRot(th) {
+    rotA = th;
+    rotG.setAttribute("transform", th ? "rotate(" + th.toFixed(2) + ")" : "");
+    labelEls.forEach(function (l) {
+      var a2 = (((l.a + th) % 360) + 360) % 360, rot = a2 - 90 + (a2 > 180 ? 180 : 0) - th;
+      l.el.setAttribute("transform", "translate(" + l.x + " " + l.y + ") rotate(" + rot.toFixed(2) + ")");
+    });
+  }
 
   /* First-visit hint */
   (function () {
@@ -2217,22 +2233,29 @@ body.editmode #wheel .seg { cursor: pointer; }
     "Outer ring: a healthy behavior response, an idea for what to do next."];
 
   function setVB(a) { vb = a; svg.setAttribute("viewBox", a.map(f).join(" ")); }
-  function animateTo(target) {
+  function animateTo(target, rotTo) {
     cancelAnimationFrame(anim);
-    if (REDUCE) { setVB(target); zoomUI(); return; }
-    var from = vb.slice(), t0 = null, dur = 380;
+    var r0 = rotA, dr = 0;
+    if (rotTo !== undefined) { dr = ((rotTo - rotA) % 360 + 540) % 360 - 180; }
+    if (REDUCE) { if (dr) setRot(r0 + dr); setVB(target); zoomUI(); return; }
+    var from = vb.slice(), t0 = null, dur = dr ? 520 : 380;
     function step(ts) {
       if (t0 === null) t0 = ts;
       var t = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+      if (dr) setRot(r0 + dr * e);
       setVB(from.map(function (v, i) { return v + (target[i] - v) * e; }));
       if (t < 1) anim = requestAnimationFrame(step); else zoomUI();
     }
     anim = requestAnimationFrame(step);
   }
-  function wedgeBox(c) {
-    var w = DATA[c], pts = [[0, 0]];
-    for (var a = w.a0; a < w.a0 + w.span; a += 2) pts.push(pol(500, a));
-    pts.push(pol(500, w.a0 + w.span));
+  function turnFor(c) {                            // how far to turn the wheel so wedge c points to the right
+    var w = DATA[c], th = 90 - (w.a0 + w.span / 2);
+    return ((th + 180) % 360 + 360) % 360 - 180;
+  }
+  function wedgeBox(c, th) {
+    var w = DATA[c], pts = [[0, 0]], tt = th || 0;
+    for (var a = w.a0; a < w.a0 + w.span; a += 2) pts.push(pol(500, a + tt));
+    pts.push(pol(500, w.a0 + w.span + tt));
     var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
     var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
     var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
@@ -2247,8 +2270,8 @@ body.editmode #wheel .seg { cursor: pointer; }
     backBtn.textContent = t("Show full wheel");
   }
   function isZoomed() { return focus !== null || vb[2] < FULL[2] - 2; }
-  function focusOn(c) { focus = c; animateTo(wedgeBox(c)); updateTools(); }
-  function unfocus() { focus = null; animateTo(FULL); updateTools(); }
+  function focusOn(c) { focus = c; var th = turnFor(c); animateTo(wedgeBox(c, th), th); updateTools(); }
+  function unfocus() { focus = null; animateTo(FULL, 0); updateTools(); }
   function ensureWheelVisible() {
     var r = stage.getBoundingClientRect();
     if (r.top < 60 || r.bottom > window.innerHeight - 20) stage.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" });
@@ -2311,7 +2334,7 @@ body.editmode #wheel .seg { cursor: pointer; }
       else { el.removeAttribute("tabindex"); el.setAttribute("aria-disabled", "true"); }
       if (chosen) el.setAttribute("aria-pressed", "true"); else el.removeAttribute("aria-pressed");
     }
-    raise.forEach(function (el) { svg.appendChild(el); });   // keep the outlines on top
+    raise.forEach(function (el) { rotG.appendChild(el); });   // keep the outlines on top
   }
 
   /* ---- context editor (intensity, tags, note), used in the card and the edit dialog ---- */
@@ -2515,7 +2538,7 @@ body.editmode #wheel .seg { cursor: pointer; }
     lpClear();
     if (pinch && nPtrs() < 2) {
       pinch = null; mark();
-      if (vb[2] >= FULL[2] - 12) { focus = null; animateTo(FULL); }
+      if (vb[2] >= FULL[2] - 12) { focus = null; animateTo(FULL, 0); }
       updateTools();
     }
     if (!pan || e.pointerId !== pan.id) return;
@@ -2530,7 +2553,7 @@ body.editmode #wheel .seg { cursor: pointer; }
     var r = svg.getBoundingClientRect(), sz = Math.max(160, Math.min(FULL[2], vb[2] * Math.exp(e.deltaY * 0.01)));
     var sx = vb[0] + (e.clientX - r.left) / r.width * vb[2], sy = vb[1] + (e.clientY - r.top) / r.height * vb[3];
     setVB(clampVB(sx - (e.clientX - r.left) / r.width * sz, sy - (e.clientY - r.top) / r.height * sz, sz));
-    clearTimeout(svg._wt); svg._wt = setTimeout(function () { if (vb[2] >= FULL[2] - 12) { focus = null; setVB(FULL.slice()); } updateTools(); }, 150);
+    clearTimeout(svg._wt); svg._wt = setTimeout(function () { if (vb[2] >= FULL[2] - 12) { focus = null; setRot(0); setVB(FULL.slice()); } updateTools(); }, 150);
   }, { passive: false });
   svg.addEventListener("click", function (e) {
     if (justDragged || lpSuppress) return;
@@ -3784,7 +3807,7 @@ body.editmode #wheel .seg { cursor: pointer; }
   showPage(location.hash.slice(1), true);
   (function () {                                    // resume a check-in in progress after a reload
     var cur = current();
-    if (cur.st >= 1) { focus = cur.c; setVB(wedgeBox(cur.c)); }
+    if (cur.st >= 1) { focus = cur.c; setRot(turnFor(cur.c)); setVB(wedgeBox(cur.c, rotA)); }
   })();
   
   renderHelpline();
